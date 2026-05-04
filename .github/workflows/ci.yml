@@ -3,11 +3,15 @@ name: Proto CI
 on:
   push:
     branches: [ "main" ]
-  pull_request:
 
 jobs:
   generate:
+    if: "!contains(github.event.head_commit.message, 'auto: generate proto')"
+
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -23,11 +27,22 @@ jobs:
 
       - name: Install plugins
         run: |
-          go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
-
-      - name: Create output dir
-        run: mkdir -p gen/go
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.0
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.4.0
 
       - name: Generate proto
-        run: make generate
+        run: |
+          mkdir -p gen/go
+          make generate
+
+      - name: Commit changes if needed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+
+          git add gen/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "auto: generate proto"
+            git push
+          fi

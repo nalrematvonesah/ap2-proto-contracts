@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package payment;
 
-option go_package = "github.com/YOUR_USERNAME/ap2-proto-contracts/gen/go/payment";
+option go_package = "github.com/nalrematvonesah/ap2-proto-contracts/gen/go/payment";
 
 service PaymentService {
   rpc ProcessPayment (PaymentRequest) returns (PaymentResponse);
