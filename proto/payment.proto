@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package payment;
+
+option go_package = "github.com/YOUR_USERNAME/ap2-proto-contracts/gen/go/payment";
+
+service PaymentService {
+  rpc ProcessPayment (PaymentRequest) returns (PaymentResponse);
+}
+
+message PaymentRequest {
+  int32 order_id = 1;
+  double amount = 2;
+  string email = 3;
+}
+
+message PaymentResponse {
+  string status = 1;
+}
